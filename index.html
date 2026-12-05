@@ -770,7 +770,9 @@ const STORY=[
  ['The Vacuum Baron sucked it up','and zoomed off across town!',''],
  ['Pip & Poppy are ready for an adventure.','Bruno is... grumpy.','LET\'S GET THAT PILLOW BACK!']];
 let storyI=0;
-function drawTitle(){const tw=VH*IMG.title.width/IMG.title.height,tx0=(VW-tw)/2;if(tx0>0){ctx.save();ctx.filter='blur(14px) brightness(0.7)';ctx.drawImage(IMG.title,-40,-40,VW+80,VH+80);ctx.restore();ctx.fillStyle='rgba(20,10,30,0.35)';ctx.fillRect(0,0,VW,VH);}ctx.drawImage(IMG.title,tx0,0,tw,VH);
+const _blurC={};function blurFill(im,dark){if(!im||!im.width)return;let c=_blurC[im.src];if(!c){c=document.createElement('canvas');c.width=40;c.height=Math.max(1,Math.round(40*im.height/im.width));c.getContext('2d').drawImage(im,0,0,c.width,c.height);_blurC[im.src]=c;}
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(c,-40,-40,VW+80,VH+80);ctx.fillStyle='rgba(15,8,20,'+dark+')';ctx.fillRect(0,0,VW,VH);ctx.restore();}
+function drawTitle(){const tw=VH*IMG.title.width/IMG.title.height,tx0=(VW-tw)/2;if(tx0>0){blurFill(IMG.title,0.5);}ctx.drawImage(IMG.title,tx0,0,tw,VH);
  const a=0.5+0.5*Math.sin(stT*5);ctx.fillStyle='rgba(255,255,200,'+(0.18*a)+')';ctx.fillRect(VW/2-130,VH-46,260,40);
  if(isTouch&&!padOn)txt('TAP ANYWHERE',VW/2,VH-74,18,'rgba(255,255,255,'+(0.4+0.6*a)+')','center',4);
  let best=0;try{best=+localStorage.getItem('pp_best')||0}catch(e){}if(best)txt('BEST '+best,VW-16,22,16,'#fff','right',4);
@@ -796,7 +798,7 @@ let PROG={};try{PROG=JSON.parse(localStorage.getItem('pp_prog')||'{}')}catch(e){
 function saveProg(){try{localStorage.setItem('pp_prog',JSON.stringify(PROG))}catch(e){}}
 const MAPN=[[.099,.519,'MONDAY MORNING'],[.391,.088,'UP THE WALLS'],[.549,.31,'BLOCK PARTY'],[.461,.77,'STORM DRAIN SPLASH'],[.542,.675,'AISLE 9 MADNESS'],[.716,.769,'FREEZER BURN'],[.74,.332,'ROOFTOP RUN'],[.921,.591,'JUNKYARD FORTRESS']];
 function mapRect(){const im=IMG.map;const s2=Math.min(VW/im.width,VH/im.height);const w=im.width*s2,h=im.height*s2;return{x:(VW-w)/2,y:(VH-h)/2,w,h};}
-function drawMap(){const im=IMG.map;if(!im||!im.width)return;const r=mapRect();ctx.save();ctx.filter='blur(12px) brightness(0.75)';ctx.drawImage(im,-40,-40,VW+80,VH+80);ctx.restore();ctx.drawImage(im,r.x,r.y,r.w,r.h);const t=performance.now()/1000;
+function drawMap(){const im=IMG.map;if(!im||!im.width)return;const r=mapRect();blurFill(im,0.4);ctx.drawImage(im,r.x,r.y,r.w,r.h);const t=performance.now()/1000;
  ctx.setLineDash([2,12]);ctx.lineCap='round';
  MAPN.forEach(([fx,fy,name],i)=>{const x=r.x+fx*r.w,y=r.y+fy*r.h;const un=i===0;const sel=i===mapSel;
   ctx.beginPath();ctx.arc(x,y,24+(sel?4+Math.sin(t*6)*3:0),0,7);ctx.fillStyle=un?'#ffd65a':'rgba(120,120,130,0.9)';ctx.fill();ctx.setLineDash([]);ctx.lineWidth=sel?6:4;ctx.strokeStyle=sel?'#fff':'#1a1a1a';ctx.stroke();
